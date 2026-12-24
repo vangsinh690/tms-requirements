@@ -1,10 +1,10 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Xem Kanban Board
-    url: https://github.com/vangsinh690/tms-requirements/projects/1
+  - name: Xem Kanban Board (TMS Requirement Tracker)
+    url: https://github.com/users/vangsinh690/projects/3
     about: Xem trạng thái các yêu cầu trên Kanban board
   - name: Xem Traceability Matrix
-    url: https://github.com/vangsinh690/tms-requirements/wiki/Traceability
+    url: https://github.com/vangsinh690/tms-requirements/blob/main/docs/Traceability-Matrix.md
     about: Xem ma trận traceability NEED-FEAT-UC-SUPL
   - name: Câu hỏi về quy trình RE
     url: https://github.com/vangsinh690/tms-requirements/discussions
