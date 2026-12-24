@@ -1,0 +1,52 @@
+name: Check Traceability
+
+on:
+  schedule:
+    - cron: '0 9 * * 1' # 9h sáng UTC mỗi thứ Hai hàng tuần
+  workflow_dispatch:    # Cho phép chạy thủ công trên GitHub Actions
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  check-gaps:
+    name: Find orphan UC issues missing FEAT ID
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Find orphan UC
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "=== Kiểm tra Traceability: UC không liên kết FEAT ==="
+          ORPHANS=$(gh issue list \
+            --repo "${{ github.repository }}" \
+            --state open \
+            --label "use-case" \
+            --limit 200 \
+            --json number,title,body \
+            --jq '.[] | select((.body // "") | test("FEAT ID:") | not) | "UC #\(.number): \(.title)"')
+
+          if [ -z "$ORPHANS" ]; then
+            echo "OK: Tất cả các issue có label 'use-case' đều đã khai báo 'FEAT ID:'."
+            {
+              echo "### Kết quả kiểm tra Traceability"
+              echo "✅ Tất cả các issue \`use-case\` đang mở đều đã liên kết \`FEAT ID:\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "CẢNH BÁO: Phát hiện các UC chưa liên kết FEAT (thiếu 'FEAT ID:'):"
+            {
+              echo "### Kết quả kiểm tra Traceability"
+              echo "⚠️ Phát hiện các issue \`use-case\` thiếu \`FEAT ID:\` trong phần mô tả:"
+              echo ""
+            } >> "$GITHUB_STEP_SUMMARY"
+
+            while IFS= read -r line; do
+              [ -z "$line" ] && continue
+              echo "::warning::Thiếu liên kết FEAT ID -> ${line}"
+              echo "- ${line}" >> "$GITHUB_STEP_SUMMARY"
+            done <<< "$ORPHANS"
+          fi
